@@ -3,9 +3,6 @@ import { axiosInstance, BASE_URL } from "../lib/axios";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 
-
-
-
 interface AuthStore {
   authUser: {
     _id: string;
@@ -26,7 +23,7 @@ interface AuthStore {
   updateProfile: (data: any) => void;
   connectSocket: () => void;
   disconnectSocket: () => void;
-  onlineUsers: string[]
+  onlineUsers: string[];
 }
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
@@ -107,12 +104,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     } finally {
       set({ isUpdatingProfile: false });
     }
-
   },
-  connectSocket: ()=>{
-    const {authUser} = get();
-    if(!authUser?._id || get().socket?.connected) return;
-    
+  connectSocket: () => {
+    const { authUser } = get();
+    if (!authUser?._id || get().socket?.connected) return;
+
     const socket = io(BASE_URL, {
       query: {
         userId: authUser._id,
@@ -121,15 +117,14 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     socket.connect();
     set({ socket });
 
-    socket.on("getOnlineUsers", (onlineUsers : string[] ) => {
+    socket.on("getOnlineUsers", (onlineUsers: string[]) => {
       set({ onlineUsers });
     });
-
   },
-  disconnectSocket: ()=>{
+  disconnectSocket: () => {
     const socket = get().socket;
-    if(!socket.connected) return;
+    if (!socket.connected) return;
     socket.disconnect();
     set({ socket });
-  }
+  },
 }));
